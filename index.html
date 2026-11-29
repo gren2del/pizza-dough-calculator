@@ -214,6 +214,13 @@ textarea.num { resize: vertical; min-height: 5rem; font: inherit; }
 #scanner video { max-width: 100%; max-height: 70vh; border-radius: 6px; background: #000; }
 #scanner p { margin: 0; text-align: center; }
 #scanner .cancel { min-height: 48px; padding: 0 24px; border-radius: 6px; border: 2px solid #fff; background: none; color: #fff; }
+/* size slider */
+.sizebox { display: grid; gap: 6px; }
+.sizebox .slider input[type=range] { width: 100%; }
+.sizeread { font-weight: 600; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.seg.small button { min-width: 44px; }
+.sizebox .seg { justify-self: start; }
+.bakewhen { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
 
 </style>
 </head>
@@ -12734,7 +12741,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     const w = flourInfo(r.flour).w;
     const flourAdj = clamp((w - 260) / 20, -5, 4);
     const o = r.oven || { type: 'home', tempC: 300 };
-    const ovenAdj = o.type === 'pizza' ? (o.tempC >= 400 ? -2 : -1) : 0;
+    // Cooler oven = longer bake = more moisture lost: a little more water. Pizza oven = very short bake: less water.
+    let ovenAdj = 0;
+    if (o.type === 'pizza') ovenAdj = o.tempC >= 400 ? -2 : -1;
+    else if (o.tempC <= 230) ovenAdj = 2;
+    else if (o.tempC <= 270) ovenAdj = 1;
     const adj = flourAdj + ovenAdj;
     return {
       min: Math.round(s.hydr.min + adj),
@@ -12760,6 +12771,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     const rho = densityFor(styleId, thickness);
     if (!(Number.isFinite(dCm) && dCm > 0) || !Number.isFinite(rho)) return NaN;
     return Math.round(Math.PI * Math.pow(dCm / 2, 2) * rho);
+  }
+
+  // Cooler home ovens brown less, so a little sugar helps; a style's own sugar default (e.g. NY) always wins.
+  function defaultSugarPct(styleId, oven) {
+    const s = Data.STYLES[styleId];
+    const base = s ? s.defaults.sugar : 0;
+    if (base > 0) return base;
+    if (s && oven && oven.type === 'home') { if (oven.tempC <= 230) return 2; if (oven.tempC <= 270) return 1; }
+    return 0;
   }
 
   function yeastPct(schedule, yeastType, roomC, fridgeC) {
@@ -12865,7 +12885,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     };
   }
 
-  return { calcRecipe, suggestHydration, yeastPct, densityFor, diameterForBall, ballForDiameter };
+  return { calcRecipe, suggestHydration, yeastPct, defaultSugarPct, densityFor, diameterForBall, ballForDiameter };
 });
 
 /* src/units.js */
@@ -13029,7 +13049,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'row.hydration': 'Hydration', 'row.extras': 'Extras', 'row.climate': 'Climate', 'row.ball': 'Dough ball',
       'row.base': 'Base', 'row.steel': 'Steel', 'row.customflour': 'Your flour',
       'count.fewer': 'Fewer', 'count.more': 'More',
-      'size.each': '{w} each, about {d}', 'size.ball': '= {w} dough ball', 'pan.each': '{w} dough per pan',
+      'size.each': '{w} each, about {d}', 'size.slider': 'Pizza size', 'size.readout': '{w}, about {d}', 'pan.each': '{w} dough per pan',
       'pan.width': 'Width', 'pan.length': 'Length', 'size.diameter': 'Diameter',
       'style.neapolitan': 'Neapolitan', 'style.ny': 'New York', 'style.roman': 'Roman (pan)', 'style.focaccia': 'Focaccia',
       'style.detroit': 'Detroit', 'style.chicago': 'Chicago deep dish', 'style.canotto': 'Canotto',
@@ -13055,7 +13075,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'ystep.fresh': 'fresh yeast', 'ystep.instant': 'instant dry yeast', 'ystep.bakers': "baker's dry yeast",
       'ystep.caputo': 'Caputo lievito',
       'extra.sugar': 'sugar', 'extra.honey': 'honey', 'extra.malt': 'diastatic malt',
-      'bake.label': 'Bake at', 'bake.date': 'Bake date', 'bake.time': 'Bake time',
+      'bake.label': 'Bake on', 'bake.at': 'at', 'bake.date': 'Bake date', 'bake.time': 'Bake time',
       'ribbon.room': 'Room', 'ribbon.fridge': 'Fridge', 'ribbon.bake': 'Bake {when}',
       'ribbon.leg.room': 'room', 'ribbon.leg.cold': 'fridge', 'steps.title': 'Steps',
       'step.dur.min': '{n} min', 'step.dur.h': '{h} h', 'step.dur.hm': '{h} h {m}',
@@ -13142,7 +13162,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'row.hydration': 'Nawodnienie', 'row.extras': 'Dodatki', 'row.climate': 'Temperatury', 'row.ball': 'Kula ciasta',
       'row.base': 'Grubość', 'row.steel': 'Stal', 'row.customflour': 'Twoja mąka',
       'count.fewer': 'Mniej', 'count.more': 'Więcej',
-      'size.each': '{w} każda, ok. {d}', 'size.ball': '= kula ciasta {w}', 'pan.each': '{w} ciasta na blachę',
+      'size.each': '{w} każda, ok. {d}', 'size.slider': 'Rozmiar pizzy', 'size.readout': '{w}, ok. {d}', 'pan.each': '{w} ciasta na blachę',
       'pan.width': 'Szerokość', 'pan.length': 'Długość', 'size.diameter': 'Średnica',
       'style.neapolitan': 'Neapolitańska', 'style.ny': 'Nowojorska', 'style.roman': 'Rzymska (na blasze)', 'style.focaccia': 'Focaccia',
       'style.detroit': 'Detroit', 'style.chicago': 'Chicago deep dish', 'style.canotto': 'Canotto',
@@ -13168,7 +13188,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'ystep.fresh': 'drożdże świeże', 'ystep.instant': 'drożdże instant', 'ystep.bakers': 'drożdże suszone',
       'ystep.caputo': 'Caputo lievito',
       'extra.sugar': 'cukru', 'extra.honey': 'miodu', 'extra.malt': 'słodu diastatycznego',
-      'bake.label': 'Pieczenie o', 'bake.date': 'Data pieczenia', 'bake.time': 'Godzina pieczenia',
+      'bake.label': 'Piecz dnia', 'bake.at': 'o godz.', 'bake.date': 'Data pieczenia', 'bake.time': 'Godzina pieczenia',
       'ribbon.room': 'Pokój', 'ribbon.fridge': 'Lodówka', 'ribbon.bake': 'Pieczenie {when}',
       'ribbon.leg.room': 'pokój', 'ribbon.leg.cold': 'lodówka', 'steps.title': 'Kroki',
       'step.dur.min': '{n} min', 'step.dur.h': '{h} godz.', 'step.dur.hm': '{h} godz. {m}',
@@ -13255,7 +13275,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'row.hydration': 'Hydration', 'row.extras': 'Zutaten', 'row.climate': 'Temperaturen', 'row.ball': 'Teigball',
       'row.base': 'Dicke', 'row.steel': 'Stahl', 'row.customflour': 'Dein Mehl',
       'count.fewer': 'Weniger', 'count.more': 'Mehr',
-      'size.each': '{w} pro Stück, ca. {d}', 'size.ball': '= {w} Teigball', 'pan.each': '{w} Teig pro Blech',
+      'size.each': '{w} pro Stück, ca. {d}', 'size.slider': 'Pizzagröße', 'size.readout': '{w}, ca. {d}', 'pan.each': '{w} Teig pro Blech',
       'pan.width': 'Breite', 'pan.length': 'Länge', 'size.diameter': 'Durchmesser',
       'style.neapolitan': 'Neapolitanisch', 'style.ny': 'New York', 'style.roman': 'Römisch (Blech)', 'style.focaccia': 'Focaccia',
       'style.detroit': 'Detroit', 'style.chicago': 'Chicago Deep Dish', 'style.canotto': 'Canotto',
@@ -13281,7 +13301,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'ystep.fresh': 'Frischhefe', 'ystep.instant': 'Instant-Trockenhefe', 'ystep.bakers': 'Trockenhefe',
       'ystep.caputo': 'Caputo Lievito',
       'extra.sugar': 'Zucker', 'extra.honey': 'Honig', 'extra.malt': 'diastatisches Malz',
-      'bake.label': 'Backen um', 'bake.date': 'Backdatum', 'bake.time': 'Backzeit',
+      'bake.label': 'Backen am', 'bake.at': 'um', 'bake.date': 'Backdatum', 'bake.time': 'Backzeit',
       'ribbon.room': 'Raum', 'ribbon.fridge': 'Kühlschrank', 'ribbon.bake': 'Backen {when}',
       'ribbon.leg.room': 'Raum', 'ribbon.leg.cold': 'Kühlschrank', 'steps.title': 'Schritte',
       'step.dur.min': '{n} Min.', 'step.dur.h': '{h} Std.', 'step.dur.hm': '{h} Std. {m}',
@@ -14000,7 +14020,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   if (typeof module === 'object' && module.exports) module.exports = factory(root);
   else root.Hosted = factory(root);
 })(typeof self !== 'undefined' ? self : this, function (root) {
-  const VERSION = '20261129.154018'; // replaced by tools/build.py (dist build); 'dev' otherwise
+  const VERSION = '20261129.160200'; // replaced by tools/build.py (dist build); 'dev' otherwise
 
   const isHostedFor = ({ secure, protocol, search }) =>
     !!secure && (protocol === 'https:' || (protocol === 'http:' && /[?&]hosted(=|&|$)/.test(search || '')));
@@ -14130,7 +14150,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   const PCT_KEYS = ['salt', 'oil', 'sugar', 'honey', 'malt'];
 
   const state = { recipe: null, system: 'metric', hydAuto: true, res: null, steps: null, plan: null,
-    bake: { date: '', time: '19:00' }, bakeAuto: true, session: [], curId: null, persist: false, awake: false, updateReg: null };
+    bake: { date: '', time: '19:00' }, bakeAuto: true, sizeBy: 'g', sugarAuto: true, session: [], curId: null, persist: false, awake: false, updateReg: null };
   // unsaved changes = any recipe in this session edited since it was last exported or imported
   Object.defineProperty(state, 'dirty', { get: () => state.session.some((e) => e.dirty), enumerable: true });
 
@@ -14158,6 +14178,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     const s = Data.STYLES[id];
     r.style = id;
     Object.assign(r.pcts, s.defaults);
+    state.sugarAuto = true; r.pcts.sugar = Calc.defaultSugarPct(id, r.oven); // cooler home ovens get a little sugar
     if (s.shape === 'ball') { r.ballG = s.ballG; delete r.pan; } else { r.pan = Object.assign({}, s.pan); }
     if (!s.allowsMethods.includes(r.method)) r.method = 'direct';
     state.hydAuto = true; // choosing a style is a preset reset, hydration included
@@ -14183,6 +14204,28 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   const options = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(sel) ? ' selected' : ''}>${esc(l)}</option>`).join('');
   const field = (f, value, extra) => `<input class="num" type="text" inputmode="decimal" data-f="${f}" value="${esc(value)}" ${extra || ''}>`;
 
+  // ---------- pizza size: slider + switch between weight and diameter (the other value is calculated) ----------
+  function sizeCfg() {
+    const imp = sys() === 'imperial';
+    if (state.sizeBy === 'g') return imp ? { min: 3.5, max: 16, step: 0.25 } : { min: 100, max: 450, step: 5 };
+    return imp ? { min: 8, max: 16.5, step: 0.25 } : { min: 20, max: 42, step: 0.5 };
+  }
+  // slider position for the current recipe; the readout always shows the true values even when this is clamped
+  function sizeValue(res) {
+    const cfg = sizeCfg(), imp = sys() === 'imperial';
+    let v = state.sizeBy === 'g' ? (imp ? Units.gToOz(state.recipe.ballG) : state.recipe.ballG) : (imp ? Units.cmToIn(res.diameterCm) : res.diameterCm);
+    if (!Number.isFinite(v)) return cfg.min;
+    v = Math.min(cfg.max, Math.max(cfg.min, Math.round(v / cfg.step) * cfg.step));
+    return String(Math.round(v * 100) / 100);
+  }
+  function sizeControl() {
+    const cfg = sizeCfg(), imp = sys() === 'imperial';
+    const btn = (u, label) => `<button type="button" data-act="sizeBy" data-v="${u}" aria-pressed="${state.sizeBy === u}">${label}</button>`;
+    return `<div class="sizebox"><div class="seg small" role="group" aria-label="${esc(t('row.size'))}">${btn('g', imp ? 'oz' : 'g')}${btn('cm', imp ? 'in' : 'cm')}</div>
+      <div class="slider"><input type="range" data-f="sizeSlider" min="${cfg.min}" max="${cfg.max}" step="${cfg.step}" value="${cfg.min}" aria-label="${esc(t('size.slider'))}"></div>
+      <div class="sizeread" id="sizeReadout"></div></div>`;
+  }
+
   function build(focusKey) {
     const r = state.recipe, style = Data.STYLES[r.style], isBall = style.shape === 'ball', adv = r.mode === 'adv';
     document.body.classList.toggle('is-adv', adv);
@@ -14204,7 +14247,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       row(t(isBall ? 'row.pizzas' : 'row.pans'),
         `<div class="count"><button type="button" data-act="count" data-v="-1" aria-label="${esc(t('count.fewer'))}">−</button><span class="n" id="countN">${r.count}</span><button type="button" data-act="count" data-v="1" aria-label="${esc(t('count.more'))}">+</button><span class="each" id="eachInfo"></span></div>`),
       isBall
-        ? row(t('row.size'), `<div class="inline">${field('diameter', '', `aria-label="${esc(t('size.diameter'))}"`)}<span class="after">${Units.fmtLength(1, sys()).unit}</span><span class="after" id="ballInfo"></span></div>`)
+        ? row(t('row.size'), sizeControl())
         : row(t('row.pan'), `<div class="inline">${field('panW', lVal(r.pan.wCm), `aria-label="${esc(t('pan.width'))}"`)}<span class="after">×</span>${field('panL', lVal(r.pan.lCm), `aria-label="${esc(t('pan.length'))}"`)}<span class="after">${Units.fmtLength(1, sys()).unit}</span></div>`),
       row(t('row.oven'), `<select id="f-oven" data-f="oven">${options(ovenList, `${r.oven.type}:${r.oven.tempC}`)}</select>`, '', 'f-oven'),
       row(t('row.flour'), `<select id="f-flour" data-f="flour">${flourOpts}</select>`, '', 'f-flour'),
@@ -14221,6 +14264,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         `<div class="hydrow"><div class="slider"><span class="band" id="hydBand"></span><input type="range" min="40" max="90" step="1" data-f="hydRange" aria-label="${esc(t('row.hydration'))}"></div>${field('hydNum', '', `aria-label="${esc(t('row.hydration'))} %"`)}</div><div class="val" style="display:flex;justify-content:space-between"><span id="hydSug" style="color:var(--ink-mid)"></span><button type="button" class="link" data-act="hydUse">${esc(t('hyd.use'))}</button></div>`),
       row(t('row.extras'), `<div class="pcts5">${PCT_KEYS.map((k) => `<div><label>${esc(t('pct.' + k))}</label>${field('p_' + k, dec(r.pcts[k]), `aria-label="${esc(t('pct.' + k))}"`)}</div>`).join('')}</div><p class="hint">${esc(t('pct.hint'))}</p>`),
       row(t('row.climate'), `<div class="pcts5"><div><label>${esc(t('clim.room', { u: tUnit() }))}</label>${field('roomC', tVal(r.roomC), `aria-label="${esc(t('clim.room', { u: tUnit() }))}"`)}</div><div><label>${esc(t('clim.fridge', { u: tUnit() }))}</label>${field('fridgeC', tVal(r.fridgeC), `aria-label="${esc(t('clim.fridge', { u: tUnit() }))}"`)}</div><div><label>${esc(t('clim.loss'))}</label>${field('lossPct', dec(r.pcts.lossPct), `aria-label="${esc(t('clim.loss'))}"`)}</div></div>`),
+      isBall ? row(t('size.diameter'), `<div class="inline">${field('diameter', '', `aria-label="${esc(t('size.diameter'))}"`)}<span class="after">${Units.fmtLength(1, sys()).unit}</span></div>`) : '',
       isBall ? row(t('row.ball'), `<div class="inline">${field('ballG', ballTo(r.ballG), `aria-label="${esc(t('row.ball'))}"`)}<span class="after">${sys() === 'imperial' ? 'oz' : 'g'}</span></div>`) : '',
       isBall ? row(t('row.base'), `<select data-f="thickness" aria-label="${esc(t('thick.label'))}">${options(['thin', 'standard', 'thick'].map((k) => [k, t('thick.' + k)]), r.thickness)}</select>`) : '',
       isBall ? row(t('row.steel'), `<div class="inline">${field('steel', lVal(r.steelCm), `aria-label="${esc(t('steel.size'))}"`)}<span class="after">${Units.fmtLength(1, sys()).unit}</span></div>`) : '',
@@ -14246,7 +14290,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       <main class="right">
         <div class="bakeat"><label for="bakeDate">${esc(t('bake.label'))}</label>
           <input id="bakeDate" type="date" data-f="bakeDate" aria-label="${esc(t('bake.date'))}">
-          <input id="bakeTime" type="time" data-f="bakeTime" aria-label="${esc(t('bake.time'))}"></div>
+          <span class="bakewhen"><label for="bakeTime">${esc(t('bake.at'))}</label>
+          <input id="bakeTime" type="time" data-f="bakeTime" aria-label="${esc(t('bake.time'))}"></span></div>
         <div id="ribbon"></div>
         <div class="two"><section id="result"></section><section id="stepsSec"></section></div>
       </main>
@@ -14255,7 +14300,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     refresh();
     if (focusKey) {
       const el = app.querySelector(`[data-f="${focusKey}"],[data-act="${focusKey}"]`);
-      if (el && el.focus) el.focus();
+      // On touch devices focusing a menu opens its picker again (the "second tap" on iPhone): leave menus unfocused there
+      const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      if (el && el.focus && !(el.tagName === 'SELECT' && coarse)) el.focus();
     }
   }
 
@@ -14348,12 +14395,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       ? (isBall ? t('size.each', { w: wText(res.perUnitG, 'dough'), d: res.diameterCm ? lText(res.diameterCm) : '' }) : t('pan.each', { w: wText(res.perUnitG, 'dough') })) : '';
     if (isBall) {
       setVal('[data-f="diameter"]', res.diameterCm ? lVal(res.diameterCm) : '');
-      const bi = document.getElementById('ballInfo'); if (bi) bi.textContent = res.perUnitG > 0 ? t('size.ball', { w: wText(res.perUnitG, 'dough') }) : '';
+      setVal('[data-f="sizeSlider"]', sizeValue(res));
+      const ro = document.getElementById('sizeReadout');
+      if (ro) ro.textContent = res.perUnitG > 0 && res.diameterCm ? t('size.readout', { w: wText(res.perUnitG, 'dough'), d: lText(res.diameterCm) }) : '';
       setVal('[data-f="ballG"]', ballTo(r.ballG));
     }
     if (r.mode === 'adv') {
       const sug = Calc.suggestHydration(r);
       setVal('[data-f="hydNum"]', dec(r.hydration));
+      setVal('[data-f="p_sugar"]', dec(r.pcts.sugar));
       setVal('[data-f="hydRange"]', r.hydration);
       const band = document.getElementById('hydBand');
       if (band) { band.style.left = ((sug.min - 40) / 50) * 100 + '%'; band.style.width = ((sug.max - sug.min) / 50) * 100 + '%'; }
@@ -14381,7 +14431,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       case 'note': r.note = Array.from(v).slice(0, 300).join(''); break;
       case 'style': applyStyle(r, v); markDirty(); return build('style');
       case 'flour': r.flour = v === 'custom' ? { id: 'custom', custom: r.flour.custom || { w: 300, protein: 13, ash: 0.55 } } : { id: v }; autoHydration(); markDirty(); return build('flour');
-      case 'oven': { const [ty, c] = v.split(':'); r.oven = { type: ty, tempC: Number(c) }; break; }
+      case 'oven': { const [ty, c] = v.split(':'); r.oven = { type: ty, tempC: Number(c) }; if (state.sugarAuto) r.pcts.sugar = Calc.defaultSugarPct(r.style, r.oven); break; }
+      case 'sizeSlider': {
+        if (!Number.isFinite(n)) break;
+        const imp = sys() === 'imperial';
+        if (state.sizeBy === 'g') r.ballG = Math.round(imp ? n * 28.349523125 : n);
+        else r.ballG = Calc.ballForDiameter(r.style, imp ? Units.inToCm(n) : n, r.thickness);
+        break;
+      }
       case 'bakeDate': if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { state.bake.date = v; state.bakeAuto = false; } refresh(); return;
       case 'bakeTime': state.bake.time = /^\d{2}:\d{2}$/.test(v) ? v : '19:00'; refresh(); return;
       case 'method': r.method = v; break;
@@ -14402,7 +14459,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         break;
       }
       default:
-        if (f.startsWith('p_')) { r.pcts[f.slice(2)] = Number.isFinite(n) ? n : 0; break; }
+        if (f.startsWith('p_')) { if (f === 'p_sugar') state.sugarAuto = false; r.pcts[f.slice(2)] = Number.isFinite(n) ? n : 0; break; }
         return;
     }
     markDirty();
@@ -14420,6 +14477,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
     if (act === 'count') { r.count = clamp((Number.isFinite(r.count) ? r.count : 0) + Number(v), 1, 999); markDirty(); return refresh(); }
     if (act === 'schedule') { r.schedule = v; markDirty(); return build(act); }
+    if (act === 'sizeBy') { state.sizeBy = v; return build(act); }
     if (act === 'pdf') return savePdf();
     if (act === 'scan') return scanQr();
     if (act === 'awake') return toggleAwake();
@@ -14469,13 +14527,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   function switchTo(id) {
     const e = state.session.find((x) => x.id === id); if (!e || id === state.curId) return;
-    syncEntry(); state.curId = id; state.recipe = normalise(e.recipe); state.hydAuto = false; build();
+    syncEntry(); state.curId = id; state.recipe = normalise(e.recipe); state.hydAuto = false; state.sugarAuto = false; build();
   }
   function newRecipe() {
     syncEntry();
     const r = defaultRecipe();
     const e = addEntry(r, { pristine: true });
-    state.curId = e.id; state.recipe = r; state.hydAuto = true; build();
+    state.curId = e.id; state.recipe = r; state.hydAuto = true; state.sugarAuto = true; build();
   }
   function removeEntry(id) {
     if (state.session.length < 2) return;
@@ -14494,7 +14552,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     } else {
       const e = addEntry(rec); state.curId = e.id;
     }
-    state.recipe = rec; state.hydAuto = false; build();
+    state.recipe = rec; state.hydAuto = false; state.sugarAuto = false; build();
   }
 
   const toastEl = document.createElement('div');
@@ -14644,7 +14702,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
         if (ok.length) {
           state.session = ok;
           const cur = ok.find((e) => e.id === current) || ok[0];
-          state.curId = cur.id; state.recipe = normalise(cur.recipe); state.hydAuto = false;
+          state.curId = cur.id; state.recipe = normalise(cur.recipe); state.hydAuto = false; state.sugarAuto = false;
         }
       } catch (e) { /* keep the start recipe */ }
     }
@@ -14684,7 +14742,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
   // ---------- public (used by later tasks and tests) ----------
   function getRecipe() { return JSON.parse(JSON.stringify(state.recipe)); }
-  function setRecipe(r) { state.recipe = normalise(r); state.hydAuto = false; build(); }
+  function setRecipe(r) { state.recipe = normalise(r); state.hydAuto = false; state.sugarAuto = false; build(); }
   window.PizzaApp = { state, getRecipe, setRecipe, markDirty, render: build, refresh, exportJson, copyLink, saveQrCard, savePdf, importFile, importFromHash, importRecipe, linkAllowed, newRecipe, showUpdate, scanQr };
 
   state.recipe = defaultRecipe();
