@@ -40,7 +40,6 @@ button, select, input { font: inherit; color: inherit; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 96px; }
 
 /* header */
-.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 0 10px; }
 .name { font-size: 1.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; border: 0; border-bottom: 2px solid transparent; background: none; padding: 2px 0; width: 100%; min-width: 0; }
 .name:hover { border-bottom-color: var(--rule); }
 .lang { display: flex; gap: 2px; }
@@ -122,7 +121,7 @@ h2 { font-size: 1.25rem; font-weight: 600; margin: 30px 0 8px; }
 
 @media (min-width: 900px) {
   .wrap { display: grid; grid-template-columns: 340px 1fr; column-gap: 48px; padding-bottom: 110px; }
-  .top { grid-column: 1 / -1; }
+  .appbar { grid-column: 1 / -1; }
   .left { position: sticky; top: 12px; align-self: start; }
   .right .ribbon-sec { margin-top: 14px; }
   .bar .sum { display: block; }
@@ -136,7 +135,6 @@ h2 { font-size: 1.25rem; font-weight: 600; margin: 30px 0 8px; }
 @media (prefers-reduced-motion: no-preference) { .ribbon div { transition: flex-basis .3s ease; } }
 
 /* app additions */
-.top .tools { display: flex; align-items: center; gap: 4px; }
 .modebar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .seg.small button { padding: 6px 12px; min-height: 40px; }
 .warns { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
@@ -159,8 +157,6 @@ input[type=date] { min-height: 44px; border: 1px solid var(--rule); border-radiu
 .ledger-note { color: var(--ink-mid); }
 #hydSug { white-space: nowrap; }
 @media (max-width: 599px) {
-  .top { flex-wrap: wrap; padding-bottom: 4px; }
-  .lang { order: 1; margin-left: auto; }
 }
 /* session list, toast, textarea */
 .session { margin-top: 8px; }
@@ -228,7 +224,40 @@ textarea.num { resize: vertical; min-height: 5rem; font: inherit; }
 .name:hover, .name:focus { border-bottom-color: var(--ink-mid); }
 .pencil { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--ink-mid); display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
 .pencil:hover { color: var(--ink); }
-@media (max-width: 599px) { .namebox { order: 2; flex: 1 1 100%; } .name { order: 0; flex: 1 1 auto; } }
+
+/* tutorial tour */
+.help { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: none; font-weight: 600; font-size: 1.1rem; line-height: 1; }
+.tour { position: fixed; inset: 0; z-index: 60; }
+.tour-dim { position: absolute; left: 0; top: 0; }
+.tour-shade { fill: rgba(10, 16, 22, .66); }
+.tour-hole { fill: black; }
+.tour-ring { fill: none; stroke: var(--crust); stroke-width: 3; }
+.tour-card { position: absolute; box-sizing: border-box; background: var(--paper); color: var(--ink); border-top: 4px solid var(--crust); border-radius: 8px; padding: 14px 16px 16px; box-shadow: 0 10px 34px rgba(0, 0, 0, .4); }
+.tour-meta { display: flex; align-items: center; justify-content: space-between; color: var(--ink-mid); font-variant-numeric: tabular-nums; }
+.tour-skip { background: none; border: 0; color: var(--link); text-decoration: underline; min-height: 44px; padding: 0 4px; }
+.tour-card h2 { margin: 2px 0 6px; font-size: 1.25rem; }
+.tour-card p { margin: 0 0 14px; font: 400 1.0625rem/1.5 var(--read); }
+.tour-nav { display: flex; gap: 8px; justify-content: flex-end; }
+.tour-nav button { min-height: 48px; min-width: 96px; border: 1px solid var(--ink); border-radius: 6px; background: none; padding: 0 16px; }
+.tour-nav button:disabled { opacity: .4; }
+.tour-nav .tour-next { background: var(--crust); border-color: var(--crust); color: var(--on-crust); font-weight: 600; }
+@media (max-height: 720px) {
+  .tour-card { padding: 8px 14px 12px; }
+  .tour-card h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  .tour-card p { font-size: .95rem; line-height: 1.4; margin-bottom: 10px; }
+  .tour-nav button { min-height: 44px; }
+  .tour-skip { min-height: 40px; }
+}
+html.tour-open .left { position: static; }
+/* top bar: app name left, language and help right; not sticky */
+.appbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; font-size: 1.1rem; font-weight: 600; line-height: 1.15; }
+.brand svg { flex: none; }
+.brand span { min-width: 0; overflow-wrap: anywhere; }
+.recipename { margin-top: 14px; }
+.recipename .cap { display: block; color: var(--ink-mid); font-size: .95rem; margin-bottom: 2px; }
+@media (max-width: 420px) { .brand svg { display: none; } }
+.tools { display: flex; align-items: center; gap: 4px; flex: none; }
 
 </style>
 </head>
@@ -13144,6 +13173,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'session.hint': 'Recipes are not stored in this browser. Save a JSON file to keep them.',
       'recipe.untitled': 'Untitled recipe', 'session.gallery': 'Add QR from gallery',
       'name.rename': 'Rename recipe',
+      'tour.open': 'Show tutorial', 'tour.step': '{n} of {total}', 'tour.next': 'Next', 'tour.back': 'Back', 'tour.done': 'Done', 'tour.skip': 'Skip',
+      'tour.s1.title': 'Start with the pizza', 'tour.s1.text': 'Name the recipe with the pencil, pick a style, how many pizzas and their size. The slider switches between grams and centimetres.',
+      'tour.s2.title': 'Your kitchen', 'tour.s2.text': 'Choose your oven, flour and yeast. When you change flour or oven, water and sugar adjust by the same logic, and you can undo it.',
+      'tour.s3.title': 'Timing', 'tour.s3.text': 'Choose the schedule (same day, 24, 48 or 72 hours) and when you want to bake. The timeline shows the fermentation and every step gets a clock time.',
+      'tour.s4.title': 'The formula', 'tour.s4.text': 'All amounts in grams, oil included. Below you find the steps: mix, rest, fold, ball, cold fermentation, bake.',
+      'tour.s5.title': 'Your preferences', 'tour.s5.text': 'Switch between Easy and Advanced for full control over the percentages, between metric and imperial units, and between English, Polish and German.',
+      'tour.s6.title': 'Save and share', 'tour.s6.text': 'Save a PDF for the kitchen, a QR card for your photo library, a JSON file or a link. Import brings recipes back, also from a picture of a QR card.',
+      'tour.s7.title': 'Your recipes', 'tour.s7.text': 'Keep several recipes in the list, add a QR card from your gallery and, in the installed app, scan one with the camera.',
       'adapt.flour': 'Flour changed, so the recipe was adjusted: {changes}.', 'adapt.oven': 'Oven changed, so the recipe was adjusted: {changes}.',
       'adapt.change.water': 'water from {a} % to {b} %', 'adapt.change.sugar': 'sugar from {a} % to {b} %', 'adapt.undo': 'Undo changes',
       'bar.qr': 'QR card', 'toast.card': 'QR card saved. Keep it in your photo library to open this recipe later.',
@@ -13260,6 +13297,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'session.hint': 'Przepisy nie są zapisywane w tej przeglądarce. Zapisz plik JSON, aby je zachować.',
       'recipe.untitled': 'Przepis bez nazwy', 'session.gallery': 'Dodaj QR z galerii',
       'name.rename': 'Zmień nazwę przepisu',
+      'tour.open': 'Pokaż samouczek', 'tour.step': '{n} z {total}', 'tour.next': 'Dalej', 'tour.back': 'Wstecz', 'tour.done': 'Gotowe', 'tour.skip': 'Pomiń',
+      'tour.s1.title': 'Zacznij od pizzy', 'tour.s1.text': 'Nazwij przepis ołówkiem, wybierz styl, liczbę pizz i rozmiar. Suwak przełącza gramy i centymetry.',
+      'tour.s2.title': 'Twoja kuchnia', 'tour.s2.text': 'Wybierz piekarnik, mąkę i drożdże. Gdy zmienisz mąkę lub piekarnik, woda i cukier dostosują się według tej samej logiki, a zmianę możesz cofnąć.',
+      'tour.s3.title': 'Czas', 'tour.s3.text': 'Wybierz harmonogram (tego dnia, 24, 48 lub 72 godz.) oraz kiedy chcesz piec. Oś czasu pokazuje fermentację, a każdy krok dostaje godzinę.',
+      'tour.s4.title': 'Receptura', 'tour.s4.text': 'Wszystkie ilości w gramach, także oliwa. Niżej znajdziesz kroki: mieszanie, odpoczynek, składanie, kule, fermentacja na zimno, pieczenie.',
+      'tour.s5.title': 'Ustawienia', 'tour.s5.text': 'Przełączaj tryb Prosty i Zaawansowany (pełna kontrola nad procentami), jednostki metryczne i imperialne oraz język: angielski, polski, niemiecki.',
+      'tour.s6.title': 'Zapisz i udostępnij', 'tour.s6.text': 'Zapisz PDF do kuchni, kartę QR do galerii zdjęć, plik JSON lub link. Importuj przywraca przepisy, także ze zdjęcia karty QR.',
+      'tour.s7.title': 'Twoje przepisy', 'tour.s7.text': 'Trzymaj kilka przepisów na liście, dodaj kartę QR z galerii, a w zainstalowanej aplikacji zeskanuj ją aparatem.',
       'adapt.flour': 'Zmieniono mąkę, więc dostosowano przepis: {changes}.', 'adapt.oven': 'Zmieniono piec, więc dostosowano przepis: {changes}.',
       'adapt.change.water': 'woda z {a} % na {b} %', 'adapt.change.sugar': 'cukier z {a} % na {b} %', 'adapt.undo': 'Cofnij zmiany',
       'bar.qr': 'Karta QR', 'toast.card': 'Zapisano kartę QR. Trzymaj ją w galerii zdjęć, aby później otworzyć ten przepis.',
@@ -13376,6 +13421,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'session.hint': 'Rezepte werden in diesem Browser nicht gespeichert. Speichere eine JSON-Datei, um sie zu behalten.',
       'recipe.untitled': 'Rezept ohne Namen', 'session.gallery': 'QR aus Galerie hinzufügen',
       'name.rename': 'Rezept umbenennen',
+      'tour.open': 'Anleitung anzeigen', 'tour.step': '{n} von {total}', 'tour.next': 'Weiter', 'tour.back': 'Zurück', 'tour.done': 'Fertig', 'tour.skip': 'Überspringen',
+      'tour.s1.title': 'Mit der Pizza anfangen', 'tour.s1.text': 'Benenne das Rezept mit dem Stift, wähle Stil, Anzahl und Größe. Der Regler wechselt zwischen Gramm und Zentimetern.',
+      'tour.s2.title': 'Deine Küche', 'tour.s2.text': 'Wähle Ofen, Mehl und Hefe. Wenn du Mehl oder Ofen änderst, passen sich Wasser und Zucker nach derselben Logik an; du kannst das rückgängig machen.',
+      'tour.s3.title': 'Zeitplan', 'tour.s3.text': 'Wähle den Zeitplan (am selben Tag, 24, 48 oder 72 Std.) und wann du backen willst. Die Zeitleiste zeigt die Gärung, und jeder Schritt bekommt eine Uhrzeit.',
+      'tour.s4.title': 'Das Rezept', 'tour.s4.text': 'Alle Mengen in Gramm, auch das Öl. Darunter stehen die Schritte: mischen, ruhen, falten, Ballen formen, kalt gehen, backen.',
+      'tour.s5.title': 'Einstellungen', 'tour.s5.text': 'Wechsle zwischen Einfach und Erweitert (volle Kontrolle über die Prozente), zwischen metrischen und imperialen Einheiten und zwischen Englisch, Polnisch und Deutsch.',
+      'tour.s6.title': 'Speichern und teilen', 'tour.s6.text': 'Speichere ein PDF für die Küche, eine QR-Karte für die Fotomediathek, eine JSON-Datei oder einen Link. Importieren holt Rezepte zurück, auch von einem Bild einer QR-Karte.',
+      'tour.s7.title': 'Deine Rezepte', 'tour.s7.text': 'Halte mehrere Rezepte in der Liste, füge eine QR-Karte aus der Galerie hinzu und scanne sie in der installierten App mit der Kamera.',
       'adapt.flour': 'Mehl geändert, daher wurde das Rezept angepasst: {changes}.', 'adapt.oven': 'Ofen geändert, daher wurde das Rezept angepasst: {changes}.',
       'adapt.change.water': 'Wasser von {a} % auf {b} %', 'adapt.change.sugar': 'Zucker von {a} % auf {b} %', 'adapt.undo': 'Änderungen rückgängig',
       'bar.qr': 'QR-Karte', 'toast.card': 'QR-Karte gespeichert. Bewahre sie in deiner Fotomediathek auf, um dieses Rezept später zu öffnen.',
@@ -14037,7 +14090,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   if (typeof module === 'object' && module.exports) module.exports = factory(root);
   else root.Hosted = factory(root);
 })(typeof self !== 'undefined' ? self : this, function (root) {
-  const VERSION = '20261129.163835'; // replaced by tools/build.py (dist build); 'dev' otherwise
+  const VERSION = '20261129.172544'; // replaced by tools/build.py (dist build); 'dev' otherwise
 
   const isHostedFor = ({ secure, protocol, search }) =>
     !!secure && (protocol === 'https:' || (protocol === 'http:' && /[?&]hosted(=|&|$)/.test(search || '')));
@@ -14149,6 +14202,212 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   return { VERSION, isHostedFor, isHosted, shouldShowA2hs, cacheName, library, requestPersist, registerServiceWorker, applyUpdate,
     decodeFrame, startScan, wakeLockSupported, keepAwake };
 });
+
+/* src/tour.js */
+// Tutorial tour: a dimmed page with bright cut-outs around the controls being explained and a small card
+// (Back / Next / Skip). Opened with the ? button only; it stores nothing and never changes the recipe.
+(function (root) {
+  const t = (k, p) => I18N.t(k, p);
+  const q = (sel) => document.querySelector(sel);
+  const rowOf = (sel) => { const el = q(sel); return el ? (el.closest('.row') || el) : null; };
+
+  // what each step highlights (looked up at the time the step is shown, so it follows mode, style and layout)
+  const STEPS = [
+    () => [q('.namebox'), rowOf('#f-style'), rowOf('#countN'), rowOf('[data-f="sizeSlider"]') || rowOf('[data-f="panW"]')],
+    () => [rowOf('#f-oven'), rowOf('#f-flour'), rowOf('#f-yeast')],
+    // on a phone the timeline is too far below to share the screen with the card: highlight it on wide screens only
+    () => [rowOf('[data-act="schedule"]'), q('.bakeat'), window.innerWidth >= 900 ? (q('#ribbon .ribbon-sec') || q('#ribbon')) : null],
+    () => [q('#result .ledger')],
+    () => [q('.modebar'), q('.appbar .tools')],
+    () => [q('.bar')],
+    () => [q('#session')],
+  ];
+  const TOTAL = STEPS.length;
+  const PAD = 6, GAP = 12, MARGIN = 12;
+  const cl2 = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+
+  let el = null, idx = 0, prevFocus = null, raf = 0, ro = null;
+
+  const visible = (n) => { if (!n) return false; const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  // a control hidden behind the fixed bottom bar cannot be shown, so it is not highlighted
+  function underBar(n) {
+    const bar = q('.bar');
+    if (!bar || n === bar || bar.contains(n)) return false;
+    const a = n.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)), h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    return w * h >= 0.5 * a.width * a.height;
+  }
+
+  // neighbouring rows are merged into one highlight so a block of rows reads as one
+  function merge(rects) {
+    const out = [];
+    for (const r of rects.slice().sort((a, b) => a.top - b.top)) {
+      const last = out[out.length - 1];
+      if (last && r.top - last.bottom <= 16 && r.left < last.right && r.right > last.left) {
+        last.left = Math.min(last.left, r.left); last.right = Math.max(last.right, r.right); last.bottom = Math.max(last.bottom, r.bottom);
+      } else out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    }
+    return out;
+  }
+  const targetRects = () => merge(STEPS[idx]().filter((n) => visible(n) && !underBar(n)).map((n) => {
+    const r = n.getBoundingClientRect();
+    return { left: r.left - PAD, top: r.top - PAD, right: r.right + PAD, bottom: r.bottom + PAD };
+  }));
+
+  function build() {
+    el = document.createElement('div');
+    el.id = 'tour'; el.className = 'tour';
+    el.innerHTML = `<svg class="tour-dim" aria-hidden="true" focusable="false"><defs><mask id="tourMask"><rect class="tour-all" fill="white"/><g class="tour-holes"></g></mask></defs>
+      <rect class="tour-shade" mask="url(#tourMask)"/><g class="tour-rings"></g></svg>
+      <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">
+        <div class="tour-meta"><span class="tour-count"></span><button type="button" class="tour-skip"></button></div>
+        <h2 id="tourTitle"></h2><p id="tourText"></p>
+        <div class="tour-nav"><button type="button" class="tour-back"></button><button type="button" class="tour-next"></button></div>
+      </div>`;
+    document.body.appendChild(el);
+    el.querySelector('.tour-skip').onclick = close;
+    el.querySelector('.tour-back').onclick = () => go(idx - 1);
+    el.querySelector('.tour-next').onclick = () => (idx === TOTAL - 1 ? close() : go(idx + 1));
+  }
+
+  function fill() {
+    el.querySelector('.tour-count').textContent = t('tour.step', { n: idx + 1, total: TOTAL });
+    el.querySelector('.tour-skip').textContent = t('tour.skip');
+    el.querySelector('#tourTitle').textContent = t(`tour.s${idx + 1}.title`);
+    el.querySelector('#tourText').textContent = t(`tour.s${idx + 1}.text`);
+    const back = el.querySelector('.tour-back'), nx = el.querySelector('.tour-next');
+    back.textContent = t('tour.back'); back.disabled = idx === 0;
+    nx.textContent = t(idx === TOTAL - 1 ? 'tour.done' : 'tour.next');
+  }
+
+  // cut-outs, rings and card position; runs after every step change, scroll and resize
+  function layout() {
+    if (!el) return;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const rects = targetRects();
+    const svg = el.querySelector('.tour-dim');
+    svg.setAttribute('width', vw); svg.setAttribute('height', vh);
+    for (const n of el.querySelectorAll('.tour-all, .tour-shade')) { n.setAttribute('width', vw); n.setAttribute('height', vh); }
+    const holes = el.querySelector('.tour-holes'), rings = el.querySelector('.tour-rings');
+    const rect = (r, cls) => `<rect class="${cls}" x="${r.left}" y="${r.top}" width="${r.right - r.left}" height="${r.bottom - r.top}" rx="8"/>`;
+    holes.innerHTML = rects.map((r) => rect(r, 'tour-hole')).join('');
+    rings.innerHTML = rects.map((r) => rect(r, 'tour-ring')).join('');
+
+    const card = el.querySelector('.tour-card');
+    const cw = Math.min(vw - 2 * MARGIN, 380);
+    card.style.width = cw + 'px';
+    const ch = card.offsetHeight;
+    let top, left;
+    if (rects.length) {
+      // try sensible spots in order and take the one that hides the least of the highlighted areas
+      const bb = { left: Math.min(...rects.map((r) => r.left)), top: Math.min(...rects.map((r) => r.top)), right: Math.max(...rects.map((r) => r.right)), bottom: Math.max(...rects.map((r) => r.bottom)) };
+      const cl = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+      const x = cl(bb.left, MARGIN, vw - cw - MARGIN), y = cl(bb.top, MARGIN, vh - ch - MARGIN);
+      const candidates = [
+        [x, bb.bottom + GAP], [x, bb.top - ch - GAP], [bb.right + GAP, y], [bb.left - cw - GAP, y],
+        [x, vh - ch - MARGIN], [x, MARGIN], [vw - cw - MARGIN, vh - ch - MARGIN], [MARGIN, vh - ch - MARGIN],
+        [vw - cw - MARGIN, MARGIN], [MARGIN, MARGIN],
+      ];
+      // free band between two highlighted areas
+      const sorted = rects.slice().sort((a, b) => a.top - b.top);
+      for (let i = 0; i + 1 < sorted.length; i++) if (sorted[i + 1].top - sorted[i].bottom >= ch + 2 * GAP) candidates.unshift([x, sorted[i].bottom + GAP]);
+      const hidden = (cx, cy) => rects.reduce((a, r) => a + Math.max(0, Math.min(cx + cw, r.right) - Math.max(cx, r.left)) * Math.max(0, Math.min(cy + ch, r.bottom) - Math.max(cy, r.top)), 0);
+      let best = null;
+      for (const [cx, cy] of candidates) {
+        if (cx < MARGIN - 0.5 || cy < MARGIN - 0.5 || cx + cw > vw - MARGIN + 0.5 || cy + ch > vh - MARGIN + 0.5) continue; // must fit the window
+        const h = hidden(cx, cy);
+        if (!best || h < best.h) best = { cx, cy, h };
+        if (h === 0) break;
+      }
+      if (best) { left = best.cx; top = best.cy; } else { left = x; top = vh - ch - MARGIN; }
+    } else { top = Math.max(MARGIN, (vh - ch) / 2); left = (vw - cw) / 2; }
+    card.style.top = cl2(top, MARGIN, vh - ch - MARGIN) + 'px';
+    card.style.left = cl2(left, MARGIN, vw - cw - MARGIN) + 'px';
+  }
+  const relayout = () => { if (!el) return; cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
+
+  // bring the highlighted controls into view (the page scrolls; fixed controls stay)
+  function reveal() {
+    const list = STEPS[idx]().filter(visible);
+    if (!list.length) return;
+    // scroll so the topmost highlighted control sits near the top (fixed controls such as the bar need no scrolling)
+    const movable = list.filter((n) => getComputedStyle(n).position !== 'fixed');
+    if (!movable.length) return;
+    const top = Math.min(...movable.map((n) => n.getBoundingClientRect().top + window.scrollY));
+    // phones and short screens: start the highlight near the top so the card fits below it
+    const offset = document.documentElement.clientWidth < 600 ? 12 : (window.innerHeight < 760 ? 24 : 90);
+    window.scrollTo(0, Math.max(0, top - offset));
+    // controls that would end up behind the fixed bottom bar: scroll a bit further, as far as the topmost one allows
+    const bar = q('.bar');
+    if (bar) {
+      const limit = bar.getBoundingClientRect().top - 12;
+      const rs = movable.map((n) => n.getBoundingClientRect());
+      const over = Math.max(...rs.map((r) => r.bottom)) - limit;
+      const topmost = rs.reduce((a, r) => (r.top < a.top ? r : a), rs[0]);
+      const room = topmost.bottom - 24; // the topmost control may slide partly out of view, but stays visible
+      if (over > 0 && room > 0) window.scrollBy(0, Math.min(over, room));
+      // the first control of a step is the priority: it must always end up above the bar, even if others slide away
+      const fr = list[0].getBoundingClientRect();
+      if (movable.includes(list[0]) && fr.bottom > limit) window.scrollBy(0, fr.bottom - limit);
+    }
+  }
+
+  function go(i) {
+    idx = Math.max(0, Math.min(TOTAL - 1, i));
+    fill(); reveal(); layout();
+    requestAnimationFrame(layout);
+    el.querySelector(idx === TOTAL - 1 ? '.tour-next' : '.tour-next').focus();
+  }
+
+  function onKey(e) {
+    if (!el) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); if (idx < TOTAL - 1) go(idx + 1); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) go(idx - 1); return; }
+    if (e.key === 'Tab') { // keep focus inside the card
+      const items = [...el.querySelectorAll('.tour-card button')].filter((b) => !b.disabled);
+      if (!items.length) return;
+      const i = items.indexOf(document.activeElement);
+      e.preventDefault();
+      const n = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i < 0 || i === items.length - 1 ? 0 : i + 1);
+      items[n].focus();
+    }
+  }
+
+  function open() {
+    if (el) return;
+    prevFocus = document.activeElement;
+    build();
+    const app = document.getElementById('app');
+    if (app) { app.inert = true; app.setAttribute('aria-hidden', 'true'); }
+    document.documentElement.classList.add('tour-open'); // lets the sticky left column scroll normally
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', relayout);
+    window.addEventListener('scroll', relayout, true);
+    // the page can change size while the tour is open (late fonts, a wrapping row): measure again then
+    if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(relayout); ro.observe(document.body); const w = q('.wrap'); if (w) ro.observe(w); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    go(0);
+  }
+
+  function close() {
+    if (!el) return;
+    document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', relayout);
+    window.removeEventListener('scroll', relayout, true);
+    cancelAnimationFrame(raf);
+    if (ro) { ro.disconnect(); ro = null; }
+    el.remove(); el = null;
+    document.documentElement.classList.remove('tour-open');
+    const app = document.getElementById('app');
+    if (app) { app.inert = false; app.removeAttribute('aria-hidden'); }
+    const back = document.querySelector('[data-act="tour"]');
+    const target = back || prevFocus;
+    if (target && target.focus) target.focus();
+  }
+
+  root.Tour = { open, close, isOpen: () => !!el };
+})(typeof self !== 'undefined' ? self : this);
 
 /* src/ui.js */
 // UI: state, rendering, events. Recipe data is always metric; Units only formats for display.
@@ -14293,12 +14552,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       <input type="file" id="photoIn" accept="image/*" hidden>`;
 
     app.innerHTML = `<div class="wrap">
-      <header class="top">
-        <div class="namebox"><input class="name" data-f="name" value="${esc(r.name)}" placeholder="${esc(t('name.label'))}" aria-label="${esc(t('name.label'))}">
-          <button type="button" class="pencil" data-act="rename" aria-label="${esc(t('name.rename'))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
-        <div class="lang" role="group" aria-label="${esc(t('lang.label'))}">${I18N.LANGS.map((l) => `<button type="button" data-act="lang" data-v="${l}" aria-pressed="${I18N.getLang() === l}">${l.toUpperCase()}</button>`).join('')}</div>
+      <header class="appbar">
+        <h1 class="brand"><svg viewBox="0 0 32 20" width="30" height="19" aria-hidden="true" focusable="false"><rect x="0" y="0" width="7" height="20" fill="var(--crust)"/><rect x="7" y="0" width="19" height="20" fill="var(--cold)"/><rect x="26" y="0" width="6" height="20" fill="var(--crust)"/></svg><span>${esc(t('app.title'))}</span></h1>
+        <div class="tools"><div class="lang" role="group" aria-label="${esc(t('lang.label'))}">${I18N.LANGS.map((l) => `<button type="button" data-act="lang" data-v="${l}" aria-pressed="${I18N.getLang() === l}">${l.toUpperCase()}</button>`).join('')}</div>
+          <button type="button" class="help" data-act="tour" aria-label="${esc(t('tour.open'))}">?</button></div>
       </header>
       <section class="left">
+        <div class="recipename"><label class="cap" for="recipeName">${esc(t('name.label'))}</label>
+          <div class="namebox"><input id="recipeName" class="name" data-f="name" value="${esc(r.name)}" placeholder="${esc(t('name.label'))}">
+            <button type="button" class="pencil" data-act="rename" aria-label="${esc(t('name.rename'))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div></div>
         <div class="modebar">
           <div class="seg" role="group" aria-label="${esc(t('mode.label'))}"><button type="button" data-act="mode" data-v="easy" aria-pressed="${!adv}">${esc(t('mode.easy'))}</button><button type="button" data-act="mode" data-v="adv" aria-pressed="${adv}">${esc(t('mode.adv'))}</button></div>
           <div class="seg small" role="group" aria-label="${esc(t('units.label'))}"><button type="button" data-act="system" data-v="metric" aria-pressed="${sys() === 'metric'}">${esc(t('units.metric'))}</button><button type="button" data-act="system" data-v="imperial" aria-pressed="${sys() === 'imperial'}">${esc(t('units.imperial'))}</button></div>
@@ -14496,6 +14758,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
     if (act === 'count') { r.count = clamp((Number.isFinite(r.count) ? r.count : 0) + Number(v), 1, 999); markDirty(); return refresh(); }
     if (act === 'schedule') { r.schedule = v; markDirty(); return build(act); }
+    if (act === 'tour') return Tour.open();
     if (act === 'rename') { const el = document.querySelector('.name'); if (el) { el.focus(); el.select(); } return; }
     if (act === 'sizeBy') { state.sizeBy = v; return build(act); }
     if (act === 'pdf') return savePdf();
