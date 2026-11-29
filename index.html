@@ -221,6 +221,8 @@ textarea.num { resize: vertical; min-height: 5rem; font: inherit; }
 .seg.small button { min-width: 44px; }
 .sizebox .seg { justify-self: start; }
 .bakewhen { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+.sesstools { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.session .sesstools .link + .link { margin-left: 0; }
 
 </style>
 </head>
@@ -13134,7 +13136,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'err.invalid': 'Fix the red notes before saving this recipe.',
       'session.title': 'Recipes in this session', 'session.new': 'New recipe', 'session.remove': 'Remove {name}',
       'session.hint': 'Recipes are not stored in this browser. Save a JSON file to keep them.',
-      'recipe.untitled': 'Untitled recipe',
+      'recipe.untitled': 'Untitled recipe', 'session.gallery': 'Add QR from gallery',
       'bar.qr': 'QR card', 'toast.card': 'QR card saved. Keep it in your photo library to open this recipe later.',
       'card.method': '{style}, {method}', 'card.pizzas': '{n} × {w}, about {d}', 'card.pans': '{n} × {w} per pan',
       'card.hydration': 'Hydration {h} %', 'card.hint': 'In Pizza Dough Calculator choose Import and pick this picture.',
@@ -13247,7 +13249,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'err.invalid': 'Popraw czerwone uwagi przed zapisaniem przepisu.',
       'session.title': 'Przepisy w tej sesji', 'session.new': 'Nowy przepis', 'session.remove': 'Usuń {name}',
       'session.hint': 'Przepisy nie są zapisywane w tej przeglądarce. Zapisz plik JSON, aby je zachować.',
-      'recipe.untitled': 'Przepis bez nazwy',
+      'recipe.untitled': 'Przepis bez nazwy', 'session.gallery': 'Dodaj QR z galerii',
       'bar.qr': 'Karta QR', 'toast.card': 'Zapisano kartę QR. Trzymaj ją w galerii zdjęć, aby później otworzyć ten przepis.',
       'card.method': '{style}, {method}', 'card.pizzas': '{n} × {w}, ok. {d}', 'card.pans': '{n} × {w} na blachę',
       'card.hydration': 'Nawodnienie {h} %', 'card.hint': 'W aplikacji wybierz Importuj i wskaż to zdjęcie.',
@@ -13360,7 +13362,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'err.invalid': 'Behebe die roten Hinweise, bevor du das Rezept speicherst.',
       'session.title': 'Rezepte in dieser Sitzung', 'session.new': 'Neues Rezept', 'session.remove': '{name} entfernen',
       'session.hint': 'Rezepte werden in diesem Browser nicht gespeichert. Speichere eine JSON-Datei, um sie zu behalten.',
-      'recipe.untitled': 'Rezept ohne Namen',
+      'recipe.untitled': 'Rezept ohne Namen', 'session.gallery': 'QR aus Galerie hinzufügen',
       'bar.qr': 'QR-Karte', 'toast.card': 'QR-Karte gespeichert. Bewahre sie in deiner Fotomediathek auf, um dieses Rezept später zu öffnen.',
       'card.method': '{style}, {method}', 'card.pizzas': '{n} × {w}, ca. {d}', 'card.pans': '{n} × {w} pro Blech',
       'card.hydration': 'Hydration {h} %', 'card.hint': 'In der App „Importieren“ wählen und dieses Bild auswählen.',
@@ -14020,7 +14022,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   if (typeof module === 'object' && module.exports) module.exports = factory(root);
   else root.Hosted = factory(root);
 })(typeof self !== 'undefined' ? self : this, function (root) {
-  const VERSION = '20261129.160200'; // replaced by tools/build.py (dist build); 'dev' otherwise
+  const VERSION = '20261129.161534'; // replaced by tools/build.py (dist build); 'dev' otherwise
 
   const isHostedFor = ({ secure, protocol, search }) =>
     !!secure && (protocol === 'https:' || (protocol === 'http:' && /[?&]hosted(=|&|$)/.test(search || '')));
@@ -14272,7 +14274,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     ].join('');
     const bar = `<div class="bar" role="group" aria-label="${esc(t('bar.group'))}"><span class="sum" id="barSum"></span>
       <button type="button" class="primary" data-act="pdf">${esc(t('bar.pdf'))}</button><button type="button" data-act="qr">${esc(t('bar.qr'))}</button><button type="button" data-act="json">${esc(t('bar.json'))}</button>${linkAllowed(location.protocol) ? `<button type="button" data-act="link">${esc(t('bar.link'))}</button>` : ''}<button type="button" data-act="import">${esc(t('bar.import'))}</button></div>
-      <input type="file" id="fileIn" accept=".json,application/json,text/plain,.txt,image/*" hidden>`;
+      <input type="file" id="fileIn" accept=".json,application/json,text/plain,.txt,image/*" hidden>
+      <input type="file" id="photoIn" accept="image/*" hidden>`;
 
     app.innerHTML = `<div class="wrap">
       <header class="top">
@@ -14485,6 +14488,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     if (act === 'json') return exportJson();
     if (act === 'link') return copyLink();
     if (act === 'import') return document.getElementById('fileIn').click();
+    if (act === 'gallery') return document.getElementById('photoIn').click(); // photo picker only (iPhone: Photo Library)
     if (act === 'newRecipe') return newRecipe();
     if (act === 'openEntry') return switchTo(v);
     if (act === 'removeEntry') return removeEntry(v);
@@ -14497,6 +14501,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   });
   app.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.id === 'photoIn') { importFile(el.files && el.files[0]).then(() => { el.value = ''; }); return; }
     if (el.id === 'fileIn') { importFile(el.files && el.files[0]).then(() => { el.value = ''; }); return; }
     if (el.tagName !== 'SELECT' || !el.dataset.f) return;
     onField(el.dataset.f, el);
@@ -14523,7 +14528,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     el.innerHTML = `<h2>${esc(t(state.persist ? 'library.title' : 'session.title'))}</h2><ul class="sess">${state.session.map((e) => {
       const nm = e.name.trim() || t('recipe.untitled');
       return `<li class="${e.id === state.curId ? 'cur' : ''}"><button type="button" class="open" data-act="openEntry" data-v="${e.id}" aria-pressed="${e.id === state.curId}">${esc(nm)}</button><button type="button" class="rm" data-act="removeEntry" data-v="${e.id}" aria-label="${esc(t('session.remove', { name: nm }))}"${one ? ' disabled' : ''}>×</button></li>`;
-    }).join('')}</ul><button type="button" class="link" data-act="newRecipe">${esc(t('session.new'))}</button>${scan ? ` <button type="button" class="link" data-act="scan">${esc(t('scan.button'))}</button>` : ''}<p class="hint">${esc(t(state.persist ? 'library.hint' : 'session.hint'))}</p>`;
+    }).join('')}</ul><div class="sesstools"><button type="button" class="link" data-act="newRecipe">${esc(t('session.new'))}</button><button type="button" class="link" data-act="gallery">${esc(t('session.gallery'))}</button>${scan ? `<button type="button" class="link" data-act="scan">${esc(t('scan.button'))}</button>` : ''}</div><p class="hint">${esc(t(state.persist ? 'library.hint' : 'session.hint'))}</p>`;
   }
   function switchTo(id) {
     const e = state.session.find((x) => x.id === id); if (!e || id === state.curId) return;

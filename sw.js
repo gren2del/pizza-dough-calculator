@@ -1,6 +1,6 @@
 // Service worker: makes the app work offline and installable. Cache name carries the build version, so a new
 // deploy installs a new cache; the page then offers "Reload" (SKIP_WAITING message) instead of switching silently.
-const CACHE = 'pizza-20261129.160200';
+const CACHE = 'pizza-20261129.161534';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
